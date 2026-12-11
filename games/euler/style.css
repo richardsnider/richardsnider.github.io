@@ -1,0 +1,94 @@
+* { box-sizing: border-box; }
+:root {
+  --cos: #8ab4f8;
+  --sin: #f6ae2d;
+  --hi: #5fd68a;
+  --mut: #888;
+}
+body { font-family: system-ui, sans-serif; background: #111; color: #eee; margin: 0; padding: 1rem; line-height: 1.5; }
+header { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; max-width: 76rem; margin: 0 auto 0.5rem; }
+header h1 { margin: 0; font-size: 1.25rem; }
+.back { color: #8ab4f8; text-decoration: none; }
+.intro { max-width: 76rem; margin: 0 auto 1rem; color: #aaa; }
+
+section {
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 2rem 0;
+  border-top: 1px solid #2a2a2a;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+  gap: 1.5rem 2.5rem;
+  align-items: start;
+}
+section .wide { grid-column: 1 / -1; }
+@media (max-width: 860px) {
+  section { grid-template-columns: minmax(0, 1fr); }
+}
+
+h2 { margin: 0 0 0.75rem; font-size: 1.2rem; }
+h3 { margin: 0.5rem 0; font-size: 1rem; color: #ccc; }
+h2 .num {
+  display: inline-block; width: 1.6rem; height: 1.6rem; line-height: 1.6rem; text-align: center;
+  border-radius: 50%; background: #2a2a2a; color: #8ab4f8; font-size: 0.9rem; margin-right: 0.4rem;
+}
+p { margin: 0.6rem 0; color: #ccc; }
+.m { font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif; font-style: italic; white-space: nowrap; }
+.center { text-align: center; font-size: 1.1rem; }
+.c-cos { color: var(--cos); }
+.c-sin { color: var(--sin); }
+
+.controls { display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; align-items: center; margin: 0.9rem 0; }
+button { background: #333; color: #eee; border: 1px solid #555; padding: 0.4rem 0.75rem; border-radius: 4px; cursor: pointer; font: inherit; }
+button:hover { background: #444; }
+button.on { background: #2b3f5c; border-color: #8ab4f8; }
+label { display: inline-flex; align-items: center; gap: 0.5rem; color: #bbb; font-size: 0.95rem; }
+input[type=range] { width: 11rem; accent-color: #f6ae2d; }
+input[type=checkbox] { accent-color: #f6ae2d; }
+
+.readout {
+  font: 0.92rem/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color: #ddd; background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 6px;
+  padding: 0.6rem 0.8rem; margin-top: 0.75rem; white-space: pre-wrap;
+}
+.readout .callout { color: var(--hi); }
+.explain { color: #bbb; font-size: 0.95rem; min-height: 4.5em; }
+.formula { font-family: Georgia, serif; font-style: italic; font-size: 1.05rem; line-height: 1.9; }
+.formula .t { color: #555; }
+.formula .t.on { color: #eee; }
+
+.fig svg { width: 100%; height: auto; display: block; background: #161616; border: 1px solid #262626; border-radius: 8px; touch-action: none; user-select: none; }
+.fig.row { display: flex; gap: 1rem; align-items: flex-start; }
+.fig.row svg { flex: 2.3 1 0; min-width: 0; }
+.fig.row svg.small { flex: 1 1 0; }
+@media (max-width: 560px) { .fig.row { flex-direction: column; } .fig.row svg.small { max-width: 16rem; } }
+
+svg text { font-family: system-ui, sans-serif; fill: #ccc; font-size: 13px; }
+svg text.big { font-size: 16px; font-weight: 600; }
+svg .grid { stroke: #262626; stroke-width: 1; }
+svg .axis { stroke: #555; stroke-width: 1.2; }
+svg .tick { fill: #777; font-size: 11px; }
+svg .handle { fill: var(--sin); stroke: #111; stroke-width: 2; cursor: grab; }
+svg .handle:active { cursor: grabbing; }
+svg .hit { fill: transparent; cursor: crosshair; }
+
+table { border-collapse: collapse; font-size: 0.92rem; }
+table.vals { margin-top: 0.5rem; }
+table.vals th, table.vals td { padding: 0.25rem 0.9rem; border-bottom: 1px solid #2a2a2a; text-align: center; }
+table.vals tr.cur td { background: #1f2a1f; color: var(--hi); }
+th.c-sin { color: var(--sin); } th.c-cos { color: var(--cos); }
+
+.scroll { overflow-x: auto; }
+table.align { font-family: Georgia, serif; margin: 0.5rem 0; }
+table.align th, table.align td { padding: 0.35rem 0.7rem; text-align: center; border-bottom: 1px solid #262626; white-space: nowrap; }
+table.align th { color: #888; font-weight: normal; font-family: system-ui, sans-serif; font-size: 0.85rem; text-align: right; }
+table.align td.re { color: var(--cos); }
+table.align td.im { color: var(--sin); }
+table.align td.dim { color: #3a3a3a; }
+
+table.terms { font: 0.85rem ui-monospace, Menlo, monospace; margin-top: 0.75rem; width: 100%; }
+table.terms th, table.terms td { padding: 0.2rem 0.6rem; text-align: right; border-bottom: 1px solid #222; }
+table.terms th { color: #888; font-weight: normal; }
+table.terms td.re { color: var(--cos); }
+table.terms td.im { color: var(--sin); }
+table.terms tfoot td { border-top: 1px solid #444; color: #eee; }

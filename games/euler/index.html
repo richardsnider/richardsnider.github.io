@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unit Circle to Euler</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <a href="../" class="back">&larr; Games</a>
+    <h1>Unit Circle &rarr; Euler</h1>
+  </header>
+
+  <p class="intro">
+    An interactive walk from three simple triangles to
+    <span class="m">e<sup>ix</sup> = cos x + i sin x</span>.
+    Drag the orange handles and slide the controls in each section.
+  </p>
+
+  <!-- 1. Triangles ------------------------------------------------------ -->
+  <section id="tri">
+    <div class="text">
+      <h2><span class="num">1</span> Three triangles</h2>
+      <p>
+        Put two sides of length <b>1</b> at the center of a unit circle: one lies along the x-axis,
+        and the other swings around the circle (drag its tip). The third side is a chord.
+        The angle &theta; is measured in <b>radians</b>: the length of the green arc it sweeps.
+      </p>
+      <p>
+        Cutting &theta; in half makes two right triangles with hypotenuse 1. Half the chord is
+        <span class="m">sin &theta;/2</span> and the cut line is <span class="m">cos &theta;/2</span>.
+        The tip itself sits at <span class="m">(cos &theta;, sin &theta;)</span>.
+      </p>
+      <div class="controls">
+        <button data-theta="60">&pi;/3</button>
+        <button data-theta="73.7398">3&ndash;4&ndash;5</button>
+        <button data-theta="90">&pi;/2</button>
+        <button data-theta="120">2&pi;/3</button>
+        <button id="tri-split" class="toggle">Bisect &theta;</button>
+      </div>
+      <p id="tri-explain" class="explain"></p>
+      <table class="vals" id="tri-table">
+        <thead><tr><th>angle</th><th class="c-sin">sin</th><th class="c-cos">cos</th></tr></thead>
+        <tbody>
+          <tr data-half="30"><td>&pi;/6</td><td>1/2</td><td>&radic;3/2</td></tr>
+          <tr data-half="36.8699"><td>arctan(&frac34;)</td><td>3/5</td><td>4/5</td></tr>
+          <tr data-half="45"><td>&pi;/4</td><td>&radic;2/2</td><td>&radic;2/2</td></tr>
+          <tr data-half="60"><td>&pi;/3</td><td>&radic;3/2</td><td>1/2</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="fig">
+      <svg id="tri-svg" viewBox="-20 0 500 300"></svg>
+      <div id="tri-read" class="readout"></div>
+    </div>
+  </section>
+
+  <!-- 2. (-1)^x --------------------------------------------------------- -->
+  <section id="neg">
+    <div class="text">
+      <h2><span class="num">2</span> <span class="m">(&minus;1)<sup>x</sup></span> is already a wave</h2>
+      <p>
+        For whole numbers, <span class="m">(&minus;1)<sup>x</sup></span> just flips:
+        1, &minus;1, 1, &minus;1&hellip; But what is <span class="m">(&minus;1)<sup>1/2</sup></span>?
+        That's <span class="m">&radic;&minus;1</span>. No real number squares to &minus;1, so we
+        give it a name: <b>i</b>.
+      </p>
+      <p>
+        Any other exponent comes from repeated square roots:
+        <span class="m">(&minus;1)<sup>1/4</sup> = &radic;i</span>,
+        <span class="m">(&minus;1)<sup>3/4</sup> = i&middot;&radic;i</span>, and so on.
+        These curves are drawn exactly that way, with <b>no &pi; and no trig</b>.
+        Even so, the <span class="c-cos">real part</span> and <span class="c-sin">imaginary part</span>
+        come out as smooth waves, and the point travels around a circle.
+      </p>
+      <div class="controls">
+        <label>x <input type="range" id="neg-x" min="0" max="4" step="0.01" value="0.5"></label>
+        <label class="check"><input type="checkbox" id="neg-int"> whole numbers only</label>
+      </div>
+      <div id="neg-read" class="readout"></div>
+    </div>
+    <div class="fig row">
+      <svg id="neg-plot" viewBox="0 0 560 280"></svg>
+      <svg id="neg-plane" viewBox="0 0 240 240" class="small"></svg>
+    </div>
+  </section>
+
+  <!-- 3. Series --------------------------------------------------------- -->
+  <section id="series">
+    <div class="text">
+      <h2><span class="num">3</span> Functions as infinite sums</h2>
+      <p>
+        <span class="m">e<sup>x</sup></span> can be defined as a sum of powers divided by factorials.
+        Cosine and sine have sums built from the <em>same terms</em>: cosine uses the even powers,
+        sine uses the odd ones, and both alternate signs.
+      </p>
+      <div class="controls">
+        <button data-fn="exp" class="on">e<sup>x</sup></button>
+        <button data-fn="cos">cos x</button>
+        <button data-fn="sin">sin x</button>
+        <label>terms <input type="range" id="ser-n" min="1" max="12" step="1" value="3"></label>
+      </div>
+      <p id="ser-formula" class="formula"></p>
+      <div id="ser-read" class="readout"></div>
+    </div>
+    <div class="fig">
+      <svg id="ser-plot" viewBox="0 0 600 300"></svg>
+    </div>
+    <div class="wide">
+      <h3>Line them up</h3>
+      <div class="scroll">
+        <table class="align" id="align-table"></table>
+      </div>
+      <p>
+        Powers of <i>i</i> cycle <span class="m">1, i, &minus;1, &minus;i</span>. Feed <i>ix</i>
+        into the e<sup>x</sup> sum and that cycle sorts every term: the even terms are real, with
+        alternating signs, which is exactly <span class="c-cos">cos x</span>. The odd terms carry an
+        <i>i</i> and alternate too, which is <span class="c-sin">i&middot;sin x</span>.
+      </p>
+    </div>
+  </section>
+
+  <!-- 4. Euler ---------------------------------------------------------- -->
+  <section id="euler">
+    <div class="text">
+      <h2><span class="num">4</span> <span class="m">e<sup>ix</sup> = cos x + i sin x</span></h2>
+      <p>
+        Each term of <span class="m">&sum; (ix)<sup>n</sup>/n!</span> is an arrow. Multiplying by
+        <i>i</i> turns it a quarter lap (&pi;/2), so the arrows spiral in and land on the unit circle at angle
+        <i>x</i>: <span class="m">(cos x, sin x)</span>.
+        <span class="c-cos">Horizontal arrows</span> add up to cos x and
+        <span class="c-sin">vertical arrows</span> add up to sin x.
+      </p>
+      <p>
+        Set <i>x</i> = &pi;: the spiral lands on &minus;1, so <span class="m">e<sup>i&pi;</sup> = &minus;1</span>.
+        That means <span class="m">(&minus;1)<sup>x</sup> = e<sup>i&pi;x</sup></span>, the same wave
+        from section 2.
+      </p>
+      <div class="controls">
+        <label>x <input type="range" id="eu-x" min="0" max="6.2832" step="any" value="1.0472"></label>
+        <label>terms <input type="range" id="eu-n" min="1" max="24" step="1" value="5"></label>
+      </div>
+      <div class="controls">
+        <button data-x="0.5236">&pi;/6</button>
+        <button data-x="0.7854">&pi;/4</button>
+        <button data-x="1.0472">&pi;/3</button>
+        <button data-x="1.5708">&pi;/2</button>
+        <button data-x="3.14159265">&pi;</button>
+      </div>
+      <div id="eu-read" class="readout"></div>
+    </div>
+    <div class="fig">
+      <svg id="eu-svg" viewBox="0 0 460 460"></svg>
+      <div class="scroll"><table class="terms" id="eu-terms"></table></div>
+    </div>
+  </section>
+
+  <script src="lesson.js"></script>
+</body>
+</html>
