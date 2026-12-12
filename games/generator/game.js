@@ -1,16 +1,39 @@
-const $=id=>document.getElementById(id),d={},
-sh=a=>a.map(v=>[Math.random(),v]).sort().map(x=>x[1]),
-s=(k,n)=>sh(d[k]).slice(0,n).map(v=>`${k}<${v}>`),
-q=t=>t.split(' ').flatMap(x=>s(...x.match(/(\D+)(\d+)/).slice(1))),
-p=k=>sh(d[k])[0],
-nm=()=>sh([...Array(1+Math.random()*4|0)].flatMap(()=>[p('consonant'),p('vowel')])).join(''),
-ld=k=>d[k]||fetch(`../../words/${k}.yaml`).then(r=>r.text()).then(t=>d[k]=[...t.matchAll(/^([^\s#][^:]*):(\s|$)/gm)].map(m=>m[1])),
-gen=()=>{let o={};for(let i=+$('n').value||2;i--;)o[[nm(),nm(),nm()].join(' ')+p('surname')]={
-tags:q('gender1 species1 role3'),relations:q('relation2'),
-appearance:d['appearance-words'].flatMap(k=>s(k,1)),
-items:q('weapon1 item4'),characteristics:q('characteristic3'),
-inspo:sh(d['inspo-words'].flatMap(k=>s(k,k=='evocative'?20:3))).slice(0,15)};
-$('o').textContent=Object.entries(o).map(([k,v])=>k+':'+Object.entries(v).map(([f,x])=>`\n  ${f}: ${x.join(' ')}`).join('')).join('\n')};
-$('g').onclick=gen;$('n').onkeydown=e=>e.key=='Enter'&&gen();$('c').onclick=()=>navigator.clipboard.writeText($('o').textContent);
-Promise.all('consonant vowel surname gender species role relation weapon item characteristic appearance-words inspo-words'.split(' ').map(ld))
-.then(()=>Promise.all([...d['appearance-words'],...d['inspo-words']].map(ld))).then(gen);
+const /* character generator */
+docId = id => document.getElementById(id),
+shuffle = list => list.map(value => [Math.random(), value]).sort().map(pair => pair[1]),
+sample = (file, count) => shuffle(words[file]).slice(0, count).map(value => `${file}<${value}>`),
+samples = spec => spec.split(' ').flatMap(item => sample(...item.match(/(\D+)(\d+)/).slice(1))),
+words = {},
+pick = file => shuffle(words[file])[0],
+
+randName = () => shuffle(
+  [...Array(1 + Math.random() * 4 | 0)].flatMap(() => [pick('consonant'), pick('vowel')])
+).join(''),
+
+load = file => words[file] || fetch(`../../words/${file}.yaml`).then(res => res.text()).then(text => 
+  words[file] = [...text.matchAll(/^([^\s#][^:]*):(\s|$)/gm)].map(match => match[1])
+),
+
+generate = () => {
+  let characters = {}; 
+  for (let remaining = +docId('count').value; remaining--;) characters[[randName(), randName(), randName()].join(' ') + pick('surname')] = {
+  tags: samples('gender1 species1 role3'), 
+  relations: samples('relation2'),
+  appearance: words['appearance-words'].flatMap(file => sample(file, 1)),
+  items: samples('weapon1 item4'), characteristics: samples('characteristic3'),
+  inspo: shuffle(words['inspo-words'].flatMap(file => sample(file, file == 'evocative' ? 20 : 3))).slice(0, 15) 
+};
+
+  docId('output').textContent = Object.entries(characters).map(([name, fields]) => 
+    name + ':' + Object.entries(fields).map(
+      ([field, values]) => `\n  ${field}: ${values.join(' ')}`
+    ).join('')
+  ).join('\n') 
+};
+
+docId('generate').onclick = generate; 
+// docId('count').onkeydown = event => event.key == 'Enter' && generate(); 
+docId('copy').onclick = () => navigator.clipboard.writeText(docId('output').textContent);
+
+Promise.all('consonant vowel surname gender species role relation weapon item characteristic appearance-words inspo-words'.split(' ').map(load))
+.then(() => Promise.all([...words['appearance-words'], ...words['inspo-words']].map(load))).then(generate);

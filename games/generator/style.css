@@ -9,7 +9,7 @@ button { cursor: pointer; }
 button:hover { background: #444; }
 input[type=number] { width: 5rem; }
 main { max-width: 60rem; margin: 0 auto; }
-#o {
+#output {
   font: 0.9rem/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   background: #1a1a1a;
   border: 1px solid #333;
