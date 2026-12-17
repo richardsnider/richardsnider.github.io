@@ -1,33 +1,38 @@
-import { run, parseYaml, toYaml } from '../../lib/yqd.js';
-
 const
 words = {},
-load = names => Promise.all(names.map(async name => words[name] = parseYaml(await (await fetch(`../../words/${name}.yaml`)).text())));
+shuffle = arr => arr.map(i => [, i]).sort().map(i => i[1]),
+sample = (file, count) => shuffle(words[file]).slice(0, count).map(v => `${file}<${v}>`),
+samples = arr => arr.flatMap(i => sample(...i.match(/(\D+)(\d+)/).slice(1))),
+pick = file => shuffle(words[file])[0],
+id = document.getElementById.bind(document),
 
-// random characters from words/*.yaml (language: lib/yqd.js)
-document.getElementById('generate').onclick = () => {
-  document.getElementById('output').textContent = toYaml(run(`
-$files | with_entries(.value |= keys) as $words |
+randName = () => shuffle(
+  [...Array(1 + Math.random() * 4 | 0)].flatMap(() => [pick('consonant'), pick('vowel')])
+).join(''),
 
-def tag($k): $k + "<" + . + ">";
-def pick($k): $words[$k] | shuffle[0];
-def sample($k; $n): $words[$k] | shuffle[0:$n] | map(tag($k));
-def name: [range(1 + ([0,1,2,3] | shuffle[0]))] | map([pick("consonant"), pick("vowel")]) | flatten | shuffle | join("");
+load = file => words[file] || fetch(`../../words/${file}.yaml`).then(res => res.text()).then(text => 
+  words[file] = [...text.matchAll(/^([^\s#][^:]*):(\s|$)/gm)].map(match => match[1])
+)
 
-[range(env(N) // 2)] | map({
-  ([name, name, name] | join(" ") + pick("surname")): {
-    tags: [pick("gender") | tag("gender")] + sample("species"; 1) + sample("role"; 3),
-    relations: sample("relation"; 2),
-    appearance: $words["appearance-words"] | map(. as $k | pick($k) | tag($k)),
-    items: sample("weapon"; 1) + sample("item"; 4),
-    characteristics: sample("characteristic"; 3),
-    inspo: $words["inspo-words"] | map(. as $k | $words[$k] | shuffle[0:(if $k == "evocative" then 20 else 3 end)] | map(tag($k))) | flatten | shuffle[0:15]
-  } | map_values(join(" "))
-}) | add
-`, { files: words, env: { N: document.getElementById('count').value } })[0]);
-};
+id('generate').onclick = () => {
+  let characters = Object.fromEntries([...Array(+id('count').value)].map(_ => [
+    [randName(), randName(), randName()].join(' ') + pick('surname'), 
+    {
+      tags: samples(['gender1', 'species1', 'role3']), 
+      relations: samples(['relation2']),
+      appearance: words['appearance-words'].flatMap(file => sample(file, 1)),
+      items: samples(['weapon1', 'item4']), characteristics: samples(['characteristic3']),
+      inspo: shuffle(words['inspo-words'].flatMap(file => sample(file, file == 'evocative' ? 20 : 3))).slice(0, 15) 
+    }
+  ]));
+  
+  id('output').textContent = Object.entries(characters).map(([name, fields]) => 
+    name + ':' + Object.entries(fields).map(
+      ([field, values]) => `\n  ${field}: ${values.join(' ')}`
+    ).join('')
+  ).join('\n') 
+}
+id('copy').onclick = () => navigator.clipboard.writeText(id('output').textContent)
 
-// no directory listing on a static site: load the fixed files, then the ones they reference
-await load(['consonant', 'vowel', 'surname', 'gender', 'species', 'role', 'relation', 'weapon', 'item', 'characteristic', 'appearance-words', 'inspo-words']);
-await load([...Object.keys(words['appearance-words']), ...Object.keys(words['inspo-words'])]);
-document.getElementById('generate').disabled = false;
+Promise.all(['consonant', 'vowel', 'surname', 'gender', 'species', 'role', 'relation', 'weapon', 'item', 'characteristic', 'appearance-words', 'inspo-words'].map(load))
+.then(() => Promise.all([...words['appearance-words'], ...words['inspo-words']].map(load)));
