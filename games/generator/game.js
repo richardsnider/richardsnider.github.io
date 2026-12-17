@@ -1,38 +1,35 @@
 const
-words = {},
-shuffle = arr => arr.map(i => [, i]).sort().map(i => i[1]),
-sample = (file, count) => shuffle(words[file]).slice(0, count).map(v => `${file}<${v}>`),
-samples = arr => arr.flatMap(i => sample(...i.match(/(\D+)(\d+)/).slice(1))),
-pick = file => shuffle(words[file])[0],
 id = document.getElementById.bind(document),
+words = {},
 
-randName = () => shuffle(
-  [...Array(1 + Math.random() * 4 | 0)].flatMap(() => [pick('consonant'), pick('vowel')])
-).join(''),
+load = names => Promise.all(names.map(async name =>
+  words[`/words/${name}.yaml`] = await (await fetch(`../../words/${name}.yaml`)).text()
+)),
 
-load = file => words[file] || fetch(`../../words/${file}.yaml`).then(res => res.text()).then(text => 
-  words[file] = [...text.matchAll(/^([^\s#][^:]*):(\s|$)/gm)].map(match => match[1])
-)
+sample = (file, n) => String.raw`($data.${file} | shuffle[0:${n}] | map("${file}" + "<\(.)>"))`,
+RAND_NAME = String.raw`[1,2,3,4] | .[0:shuffle[0]] | map([$data.consonant | shuffle[0]] + [$data.vowel | shuffle[0]]) | flatten | shuffle | join("")`,
+expression = count => String.raw`[[filename, keys]] | with_entries(.key = (.value[0] | capture("(?P<n>[^/]+)\.yaml$").n) | .value |= .[1]) as $data |
+[ ${Array.from({ length: count }, (_, i) => i + 1)} ] | with_entries(
+  .key = ([1,2,3] | map( ${RAND_NAME} ) | join(" ") + ($data.surname | shuffle[0])) |
+  .value = ({
+    "tags": ["gender" + ($data.gender | shuffle[0] | "<\(.)>")] + ${sample('species', 1)} + ${sample('role', 3)},
+    "relations": ${sample('relation', 2)},
+    "appearance": $data["appearance-words"] | map(. + ($data[.] | shuffle[0] | "<\(.)>")),
+    "items": ${sample('weapon', 1)} + ${sample('item', 4)},
+    "characteristics": ${sample('characteristic', 3)},
+    "inspo": $data["inspo-words"] | map(. as $k | $data[$k] | shuffle[0:(20 | select($k == "evocative") // 3)] | map($k + "<\(.)>")) | flatten | shuffle[0:15]
+  } | with_entries(.value |= join(" ")))
+)`;
 
-id('generate').onclick = () => {
-  let characters = Object.fromEntries([...Array(+id('count').value)].map(_ => [
-    [randName(), randName(), randName()].join(' ') + pick('surname'), 
-    {
-      tags: samples(['gender1', 'species1', 'role3']), 
-      relations: samples(['relation2']),
-      appearance: words['appearance-words'].flatMap(file => sample(file, 1)),
-      items: samples(['weapon1', 'item4']), characteristics: samples(['characteristic3']),
-      inspo: shuffle(words['inspo-words'].flatMap(file => sample(file, file == 'evocative' ? 20 : 3))).slice(0, 15) 
-    }
-  ]));
-  
-  id('output').textContent = Object.entries(characters).map(([name, fields]) => 
-    name + ':' + Object.entries(fields).map(
-      ([field, values]) => `\n  ${field}: ${values.join(' ')}`
-    ).join('')
-  ).join('\n') 
+id('generate').onclick = async () => {
+  try {
+    id('output').textContent = await yq(['ea', '-M', expression(+id('count').value), ...Object.keys(words)], words);
+  } catch (e) {
+    id('output').textContent = e.message;
+  }
 }
-id('copy').onclick = () => navigator.clipboard.writeText(id('output').textContent)
 
-Promise.all(['consonant', 'vowel', 'surname', 'gender', 'species', 'role', 'relation', 'weapon', 'item', 'characteristic', 'appearance-words', 'inspo-words'].map(load))
-.then(() => Promise.all([...words['appearance-words'], ...words['inspo-words']].map(load)));
+// no directory listing on a static site: load the fixed files, then let yq list the ones they reference
+await load(['consonant', 'vowel', 'surname', 'gender', 'species', 'role', 'relation', 'weapon', 'item', 'characteristic', 'appearance-words', 'inspo-words']);
+await load((await yq(['keys | .[]', '/words/appearance-words.yaml', '/words/inspo-words.yaml'], words)).trim().split('\n'));
+id('generate').disabled = false;
